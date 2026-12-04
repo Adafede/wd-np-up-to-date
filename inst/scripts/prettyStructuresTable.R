@@ -7,10 +7,13 @@ source(
   file = "https://raw.githubusercontent.com/Adafede/cascade/main/R/load.R"
 )
 source(
-  file = "https://raw.githubusercontent.com/Adafede/cascade/main/R/annotations.R"
+  file = "https://raw.githubusercontent.com/Adafede/cascade/main/R/table_utils.R"
 )
 source(
   file = "https://raw.githubusercontent.com/Adafede/cascade/main/R/query_wikidata.R"
+)
+source(
+  file = "https://raw.githubusercontent.com/Adafede/cascade/main/R/wikidata_tables.R"
 )
 source(file = "R/prettyTables_progress.R")
 
