@@ -1,8 +1,6 @@
+# Read by inst/scripts/prettyStructuresTable.R.
+# Exactly one taxon (name: Wikidata QID) must be left uncommented.
 organisms:
-  level: organism_taxonomy_05order
-  taxon: Gentianales # let empty for no filter
-  group: organism_taxonomy_08genus
-  subgroup: organism_taxonomy_09species
   wikidata:
     # Actinobacteria: Q26262282
     # Asteraceae: Q25400
@@ -45,10 +43,3 @@ organisms:
     # Trichoderma yunnanense: Q108442404
     # Papiliotrema: Q7132982
     # Papiliotrema rajasthanensis: Q27866418
-references:
-  date:
-    start: 1900
-    end: 2022
-queries:
-  limit: 50000
-workers: 10
