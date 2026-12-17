@@ -1,13 +1,16 @@
-#' Title
+#' Build one gt table per Wikidata result table
 #'
-#' @param xs Xs
-#' @param qids Qids
+#' @param xs List of result tables (one per taxon), as returned by
+#'   `tables_progress()`.
+#' @param qids List whose first element is a named character vector mapping
+#'   the taxon name to its Wikidata QID (e.g. `c("Swertia" = "Q163970")`).
+#' @param subtitle Markdown subtitle for every table.
 #'
-#' @return NULL
+#' @return A list of `gt_tbl` objects.
 #' @export
 #'
 #' @examples NULL
-prettyTables_progress <- function(xs, qids) {
+prettyTables_progress <- function(xs, qids, subtitle = "All compounds") {
   lapply(
     xs,
     function(x) {
@@ -16,10 +19,10 @@ prettyTables_progress <- function(xs, qids) {
         title = paste(
           "Compounds found in",
           names(qids[[1]]),
-          "on ",
-          as.Date(Sys.Date(), "%m/%d/%y")
+          "on",
+          format(Sys.Date(), "%Y-%m-%d")
         ),
-        subtitle = "All compounds"
+        subtitle = subtitle
       )
     }
   )
