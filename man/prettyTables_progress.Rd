@@ -2,17 +2,24 @@
 % Please edit documentation in R/prettyTables_progress.R
 \name{prettyTables_progress}
 \alias{prettyTables_progress}
-\title{Title}
+\title{Build one gt table per Wikidata result table}
 \usage{
-prettyTables_progress(xs, qids)
+prettyTables_progress(xs, qids, subtitle = "All compounds")
 }
 \arguments{
-\item{xs}{Xs}
+\item{xs}{List of result tables (one per taxon), as returned by
+\code{tables_progress()}.}
 
-\item{qids}{Qids}
+\item{qids}{List whose first element is a named character vector mapping
+the taxon name to its Wikidata QID (e.g. \code{c("Swertia" = "Q163970")}).}
+
+\item{subtitle}{Markdown subtitle for every table.}
+}
+\value{
+A list of \code{gt_tbl} objects.
 }
 \description{
-Title
+Build one gt table per Wikidata result table
 }
 \examples{
 NULL

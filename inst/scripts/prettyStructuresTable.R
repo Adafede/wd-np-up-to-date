@@ -1,31 +1,61 @@
 start <- Sys.time()
 
-source(
-  file = "https://raw.githubusercontent.com/Adafede/cascade/main/R/cascade-package.R"
-)
-source(
-  file = "https://raw.githubusercontent.com/Adafede/cascade/main/R/load.R"
-)
-source(
-  file = "https://raw.githubusercontent.com/Adafede/cascade/main/R/table_utils.R"
-)
-source(
-  file = "https://raw.githubusercontent.com/Adafede/cascade/main/R/query_wikidata.R"
-)
-source(
-  file = "https://raw.githubusercontent.com/Adafede/cascade/main/R/wikidata_tables.R"
-)
+# Pinned commit of https://github.com/Adafede/cascade (was main on
+# 2026-12-17). Update deliberately after reviewing upstream changes.
+cascade_sha <- "908608a91a310feea7bddcd6de1f6ba3791a5747"
+cascade_url <- function(file) {
+  paste0(
+    "https://raw.githubusercontent.com/Adafede/cascade/",
+    cascade_sha,
+    "/R/",
+    file
+  )
+}
+source(file = cascade_url("cascade-package.R"))
+source(file = cascade_url("load.R"))
+source(file = cascade_url("table_utils.R"))
+source(file = cascade_url("query_wikidata.R"))
+source(file = cascade_url("wikidata_tables.R"))
 source(file = "R/prettyTables_progress.R")
 
-lotus_path <- "data/source/libraries/lotus.csv.gz"
-message("Getting last LOTUS version")
-get_zenodo_file(
+params <- yaml::read_yaml(file = "params.yaml")
+taxa <- unlist(params$organisms$wikidata)
+if (length(taxa) != 1L || is.null(names(taxa)) || !nzchar(names(taxa))) {
+  stop(
+    "params.yaml must list exactly one named taxon under organisms$wikidata.",
+    call. = FALSE
+  )
+}
+qids <- list(taxa)
+
+lotus_pattern <- "frozen_metadata.csv.gz"
+message("Resolving the latest LOTUS record on Zenodo")
+lotus_url <- resolve_zenodo_download_url(
+  record_id = "5794106",
   doi = "10.5281/zenodo.5794106",
-  pattern = "frozen_metadata.csv.gz",
+  pattern = lotus_pattern,
+  timeout_s = 300L
+)
+lotus_doi <- paste0(
+  "10.5281/zenodo.",
+  sub("^.*/records/([0-9]+)/.*$", "\\1", lotus_url)
+)
+if (!grepl("^10[.]5281/zenodo[.][0-9]+$", lotus_doi)) {
+  stop("Could not resolve the LOTUS record from ", lotus_url, call. = FALSE)
+}
+# One local file per record, so a stale download is never reused.
+lotus_path <- file.path(
+  "data",
+  "source",
+  "libraries",
+  paste0("lotus_", sub("^.*zenodo\\.", "", lotus_doi), ".csv.gz")
+)
+message("Getting LOTUS record ", lotus_doi)
+get_zenodo_file(
+  doi = lotus_doi,
+  pattern = lotus_pattern,
   path = lotus_path
 )
-
-qids <- list(c("Swertia" = "Q163970"))
 
 message("Loading LOTUS classified structures")
 structures_classified <- fread_gz(
@@ -99,7 +129,18 @@ tables <- lapply(
 
 message("Generating pretty tables")
 prettyTables <- lapply(
-  prettyTables_progress(tables, qids = qids),
+  prettyTables_progress(
+    tables,
+    qids = qids,
+    subtitle = paste0(
+      "All compounds. Chemical classes from LOTUS ",
+      "[",
+      lotus_doi,
+      "](https://doi.org/",
+      lotus_doi,
+      ")"
+    )
+  ),
   gt::opt_interactive,
   use_filters = TRUE
 )
