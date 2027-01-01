@@ -20,6 +20,7 @@ from the repository root, because the script reads `params.yaml` and
 `R/prettyTables_progress.R` by relative path.
 
 ```sh
+Rscript -e 'install.packages("pak", repos = "https://cloud.r-project.org")'
 Rscript -e 'pak::local_install_deps()'
 Rscript inst/scripts/prettyStructuresTable.R
 ```
